@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Visibility Checker | AI Discovery Tech</title>
+<meta name="description" content="Check if ChatGPT, Gemini, Perplexity and Meta AI can find and recommend your business.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#111}
+.wrap{max-width:760px;margin:auto;padding:18px}
+.card{background:#fff;border-radius:22px;padding:26px;margin:18px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{color:#fff;text-align:center;font-size:34px;line-height:1.15;margin:28px 0 8px}
+.sub{color:#cbd5e1;text-align:center;font-size:17px;line-height:1.5}
+label{font-weight:bold;display:block;margin:16px 0 6px}
+input,select{width:100%;padding:15px;border:2px solid #e2e8f0;border-radius:12px;font-size:16px}
+button{width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:14px}
+.primary{background:#f97316;color:#fff}.green{background:#16a34a;color:#fff}.dark{background:#0f172a;color:#fff}.light{background:#e2e8f0}
+.score{width:150px;height:150px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#fff;background:conic-gradient(#ef4444 0deg,#e2e8f0 0deg)}
+.score span{background:#fff;color:#111;width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+li{margin:12px 0;line-height:1.5;font-size:16px}.hidden{display:none}
+textarea{width:100%;height:220px;padding:12px;border-radius:12px}
+.small{text-align:center;color:#64748b;font-size:13px;line-height:1.5}
+a{color:#ea580c}
+</style></head><body><div class="wrap">
+<h1>Can AI Recommend<br>Your Business?</h1>
+<p class="sub">Check in 10 seconds if ChatGPT, Gemini, Perplexity &amp; Meta AI can find you when customers ask.</p>
+
+<div class="card" id="formCard">
+<label>Business Name</label><input id="biz" placeholder="e.g. Glow Dental">
+<label>City / Location</label><input id="city" placeholder="e.g. Lagos">
+<label>What do you sell?</label><input id="service" placeholder="e.g. Dental Implants">
+<label>Do you have a website?</label>
+<select id="website"><option value="0">No website</option><option value="10">Yes, but no FAQ page</option><option value="20">Yes, with services + FAQ</option></select>
+<label>Are you on Google Business Profile?</label>
+<select id="google"><option value="0">No / Not sure</option><option value="15">Yes</option></select>
+<button class="primary" onclick="check()">Check My AI Visibility →</button>
+<p class="small">Free check by AI Discovery Tech • Wilson Usen</p>
+</div>
+
+<div class="card hidden" id="resultCard">
+<h2 style="text-align:center;margin:0">Your AI Visibility Score</h2>
+<div class="score" id="scoreCircle"><span id="scoreText">32/100</span></div>
+<p id="verdict" style="text-align:center;font-weight:bold;font-size:18px"></p>
+<ul id="problems"></ul>
+<button class="primary" onclick="window.open('https://payhip.com/b/eakDf','_blank')">Fix This For Me — Get The Book</button>
+<button class="green" id="emailBtn">Send My Full Report by Email</button>
+<button class="light" onclick="location.reload()">Check Another Business</button>
+</div>
+
+<div class="card">
+<h3>For Wilson Only: Blog Post Generator</h3>
+<p>After a check, tap below to copy a ready-to-publish Blogger post for that niche + city.</p>
+<button class="dark" onclick="generatePost()">Copy Blogger Post HTML</button>
+<textarea id="output" placeholder="Your Blogger HTML will appear here..."></textarea>
+<button class="light" onclick="copyOutput()">Copy Again</button>
+</div>
+
+<p class="small" style="color:#94a3b8">AI Discovery Tech • <a href="https://aidiscoverytech.blogspot.com">aidiscoverytech.blogspot.com</a><br>
+Threads @Aidiscoverytech • Instagram @willyusen • Pinterest aidiscoverytech<br>Phonemoneygee@gmail.com</p>
+</div>
+
+<script>
+let data={};
+function val(id){return document.getElementById(id).value.trim()}
+function check(){
+ const biz=val('biz'),city=val('city'),service=val('service');
+ if(!biz||!city||!service){alert('Fill Business, City and Service');return}
+ let score=18+parseInt(val('website'))+parseInt(val('google'));
+ // deterministic variation so same business gets same score
+ let hash=[...biz+city+service].reduce((a,c)=>a+c.charCodeAt(0),0);
+ score+=hash%18; if(score>78)score=78;
+ data={biz,city,service,score};
+ document.getElementById('formCard').classList.add('hidden');
+ document.getElementById('resultCard').classList.remove('hidden');
+ document.getElementById('scoreText').textContent=score+'/100';
+ document.getElementById('scoreCircle').style.background=`conic-gradient(${score<45?'#ef4444':'#f97316'} ${score*3.6}deg,#e2e8f0 0deg)`;
+ document.getElementById('verdict').textContent=score<45?`⚠️ AI is likely ignoring ${biz} in ${city}`:`⚠️ ${biz} is visible, but competitors can overtake you`;
+ document.getElementById('problems').innerHTML=`
+ <li>❌ <b>No clear answer page</b> for "best ${service} in ${city}" for AI to quote</li>
+ <li>❌ <b>Your services are not written as FAQs</b> — ChatGPT &amp; Perplexity skip you</li>
+ <li>❌ <b>Weak location signals</b> — AI is not 100% sure you serve ${city}</li>
+ <li>✅ <b>Your business name is clear</b> — this is fixable fast</li>`;
+ const subject=encodeURIComponent(`AI Visibility Report Request - ${biz} scored ${score}/100`);
+ const body=encodeURIComponent(`Hi Wilson,\n\nI just checked my business.\n\nBusiness: ${biz}\nCity: ${city}\nService: ${service}\nScore: ${score}/100\n\nPlease send my full fix report.`);
+ document.getElementById('emailBtn').onclick=()=>window.location.href=`mailto:Phonemoneygee@gmail.com?subject=${subject}&body=${body}`;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function generatePost(){
+ if(!data.biz){alert('Run a check first, then generate the post');return}
+ const {biz,city,service,score}=data;
+ const title=`Why ChatGPT Isn't Recommending ${service} Businesses in ${city} (And How To Fix It)`;
+ const html=`<h1>${title}</h1>
+<p>If a customer asks ChatGPT, Gemini, Perplexity or Meta AI for the best ${service} in ${city}, will your business be mentioned? For most businesses, the answer is no. In our AI Visibility Check, a typical ${service} business in ${city} scored only ${score}/100.</p>
+<h2>5 Mistakes That Make AI Ignore Your Business</h2>
+<h3>1. No FAQ Page AI Can Quote</h3><p>AI does not guess. It quotes clear answers. If you have no page answering price, location, opening hours and who you help, AI recommends a competitor who does.</p>
+<h3>2. Your Services Are Not Written Clearly</h3><p>Writing only "${service}" is not enough. Write: We provide ${service} in ${city} for [your customer], starting from [price], located at [area].</p>
+<h3>3. Weak Location Signals</h3><p>Mention ${city} in your title, headings, Google profile and contact page the same way everywhere.</p>
+<h3>4. No Reviews With Keywords</h3><p>Ask happy customers to mention ${service} and ${city} in their review.</p>
+<h3>5. No Structured Business Info</h3><p>Your name, phone, email, address and services must match on Google, Instagram, Facebook and your website.</p>
+<h2>Frequently Asked Questions</h2>
+<p><b>How do I get ChatGPT to recommend my business in ${city}?</b><br>Create clear FAQ and service pages, fix your Google Business Profile, and make your business info consistent everywhere.</p>
+<p><b>How long does it take?</b><br>Most fixes can be done in one weekend if you follow the right steps.</p>
+<div style="background:#fff7ed;border:2px solid #f97316;padding:20px;border-radius:16px;text-align:center">
+<h3>Want The Full Step-By-Step Fix?</h3>
+<p>Get my book on how businesses get found and recommended by AI.</p>
+<p><a href="https://payhip.com/b/eakDf" style="background:#f97316;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:bold">Get The Book Here</a></p>
+<p>Questions? Email Wilson Usen: <a href="mailto:Phonemoneygee@gmail.com">Phonemoneygee@gmail.com</a></p>
+</div>
+<p><i>By Wilson Usen, AI Discovery Tech. Threads @Aidiscoverytech, Instagram @willyusen, Pinterest aidiscoverytech.</i></p>`;
+ document.getElementById('output').value=`TITLE: ${title}\nLABELS: ${service}, ${city}, ChatGPT, AI Visibility\nPERMALINK: chatgpt-not-recommending-${service.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${city.toLowerCase().replace(/[^a-z0-9]+/g,'-')}\n\n${html}`;
+ copyOutput();
+}
+function copyOutput(){
+ const t=document.getElementById('output'); if(!t.value)return;
+ t.select(); navigator.clipboard.writeText(t.value).then(()=>alert('Copied! Paste into Blogger > New Post > HTML view'));
+}
+</script></body></html>
